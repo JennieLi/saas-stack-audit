@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Project } from 'ts-morph';
 import { sa001MissingMaxTokens } from './rules/sa001-missing-max-tokens.js';
 import { sa002MissingTimeout } from './rules/sa002-missing-timeout.js';
+import { sa003UncachedSystemPrompt } from './rules/sa003-uncached-system-prompt.js';
 import type { Finding, Rule, RuleError, ScanContext, ScanResult } from './types.js';
 
 const TARGET_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
@@ -19,6 +20,7 @@ const IGNORED_DIRS = new Set([
 export const DEFAULT_RULES: Rule[] = [
   sa001MissingMaxTokens,
   sa002MissingTimeout,
+  sa003UncachedSystemPrompt,
 ];
 
 export function collectTargetFiles(targetPath: string): string[] {
