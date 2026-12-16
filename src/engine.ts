@@ -15,6 +15,7 @@ import { sa011UnboundedSelect } from './rules/sa011-unbounded-select.js';
 import { sa012MissingRls } from './rules/sa012-missing-rls.js';
 import { sa013ClientServiceRole } from './rules/sa013-client-service-role.js';
 import { sa014MissingMaxDuration } from './rules/sa014-missing-max-duration.js';
+import { sa015TenantBillingBoundary } from './rules/sa015-tenant-billing-boundary.js';
 import type { Finding, Rule, RuleError, ScanContext, ScanResult } from './types.js';
 
 const TARGET_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
@@ -43,6 +44,7 @@ export const DEFAULT_RULES: Rule[] = [
   sa012MissingRls,
   sa013ClientServiceRole,
   sa014MissingMaxDuration,
+  sa015TenantBillingBoundary,
 ];
 
 export function collectTargetFiles(targetPath: string): string[] {
