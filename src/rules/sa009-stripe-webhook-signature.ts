@@ -6,7 +6,7 @@ import {
 } from 'ts-morph';
 import type { Finding, Rule, ScanContext } from '../types.js';
 
-const ROUTE_FILE_PATTERN = /(^|\/)app\/api\/(.+\/)?route\.(ts|tsx|js|jsx|mjs)$/;
+const ROUTE_FILE_PATTERN = /(^|\/)app\/(?:(?:\([^)]+\)|\[[^\]]+\])\/)*api\/(.+\/)?route\.(ts|tsx|js|jsx|mjs)$/;
 
 const STRIPE_EVENT_PREFIXES = [
   'stripe-signature',

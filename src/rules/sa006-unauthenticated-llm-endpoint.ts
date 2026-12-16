@@ -7,8 +7,9 @@ import {
   type SourceFile,
 } from 'ts-morph';
 import type { Finding, Rule, ScanContext } from '../types.js';
+import { aiSdkLocalNames, isAiSdkGenerationCall } from './ai-sdk.js';
 
-const ROUTE_FILE_PATTERN = /(^|\/)app\/api\/(.+\/)?route\.(ts|tsx|js|jsx|mjs)$/;
+const ROUTE_FILE_PATTERN = /(^|\/)app\/(?:(?:\([^)]+\)|\[[^\]]+\])\/)*api\/(.+\/)?route\.(ts|tsx|js|jsx|mjs)$/;
 
 const HTTP_METHODS = new Set([
   'GET',
@@ -32,6 +33,11 @@ const AUTH_CALL_IDENTIFIERS = new Set([
   'validateSession',
   'checkAuth',
   'authenticate',
+  'getServerProfile',
+  'getProfile',
+  'getCurrentUser',
+  'getUser',
+  'requireProfile',
 ]);
 
 function normalizePath(filePath: string): string {
@@ -202,7 +208,10 @@ export const sa006UnauthenticatedLlmEndpoint: Rule = {
       }
 
       const calls = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
-      const firstLlmCall = calls.find(isLlmCreateCall);
+      const aiSdkNames = aiSdkLocalNames(sourceFile);
+      const firstLlmCall = calls.find(
+        (call) => isLlmCreateCall(call) || isAiSdkGenerationCall(call, aiSdkNames),
+      );
       if (!firstLlmCall) {
         continue;
       }

@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { SyntaxKind, type CallExpression, type ObjectLiteralExpression } from 'ts-morph';
 import type { Finding, Rule, ScanContext } from '../types.js';
+import { aiSdkLocalNames, isAiSdkGenerationCall } from './ai-sdk.js';
 
 const TOKEN_LIMIT_KEYS = new Set([
   'max_tokens',
@@ -52,9 +53,10 @@ export const sa001MissingMaxTokens: Rule = {
   check(context: ScanContext): Finding[] {
     const findings: Finding[] = [];
     for (const sourceFile of context.sourceFiles) {
+      const aiSdkNames = aiSdkLocalNames(sourceFile);
       const callExpressions = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
       for (const callExpr of callExpressions) {
-        if (!isTargetLlmCreateCall(callExpr)) {
+        if (!isTargetLlmCreateCall(callExpr) && !isAiSdkGenerationCall(callExpr, aiSdkNames)) {
           continue;
         }
         const args = callExpr.getArguments();

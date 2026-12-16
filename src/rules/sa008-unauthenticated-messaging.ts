@@ -8,7 +8,7 @@ import {
 } from 'ts-morph';
 import type { Finding, Rule, ScanContext } from '../types.js';
 
-const ROUTE_FILE_PATTERN = /(^|\/)app\/api\/(.+\/)?route\.(ts|tsx|js|jsx|mjs)$/;
+const ROUTE_FILE_PATTERN = /(^|\/)app\/(?:(?:\([^)]+\)|\[[^\]]+\])\/)*api\/(.+\/)?route\.(ts|tsx|js|jsx|mjs)$/;
 
 const HTTP_METHODS = new Set([
   'GET',
@@ -32,6 +32,11 @@ const AUTH_CALL_IDENTIFIERS = new Set([
   'validateSession',
   'checkAuth',
   'authenticate',
+  'getServerProfile',
+  'getProfile',
+  'getCurrentUser',
+  'getUser',
+  'requireProfile',
 ]);
 
 const DIRECT_MESSAGING_IDENTIFIERS = new Set([

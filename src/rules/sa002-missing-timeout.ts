@@ -7,6 +7,7 @@ import {
   type PropertyAccessExpression,
 } from 'ts-morph';
 import type { Finding, Rule, ScanContext } from '../types.js';
+import { aiSdkLocalNames, isAiSdkGenerationCall } from './ai-sdk.js';
 
 function getPropertyName(prop: Node): string | undefined {
   if (
@@ -122,6 +123,7 @@ export const sa002MissingTimeout: Rule = {
     for (const sourceFile of context.sourceFiles) {
       const relFile = path.relative(context.rootDir, sourceFile.getFilePath());
       const clientTimeouts = collectConstructorTimeouts(sourceFile);
+      const aiSdkNames = aiSdkLocalNames(sourceFile);
       const callExpressions = sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression);
 
       for (const callExpr of callExpressions) {
@@ -162,6 +164,30 @@ export const sa002MissingTimeout: Rule = {
             message:
               'External LLM API call lacks an explicit timeout or abort signal, risking hung execution and prolonged serverless billing.',
             fix: 'Pass per-request options such as { timeout: 30000 } or { signal: AbortSignal.timeout(10000) } as the second argument, or configure timeout on the SDK client constructor.',
+          });
+          continue;
+        }
+
+        if (isAiSdkGenerationCall(callExpr, aiSdkNames)) {
+          const firstArg = callExpr.getArguments()[0];
+          if (firstArg !== undefined && !firstArg.isKind(SyntaxKind.ObjectLiteralExpression)) {
+            continue;
+          }
+          const status = firstArg
+            ? inspectObjectLiteral(firstArg, ['abortSignal'])
+            : 'missing';
+          if (status === 'found' || status === 'spread') {
+            continue;
+          }
+          findings.push({
+            ruleId: 'SA002',
+            severity: 'Medium',
+            category: 'LLM Cost Amplification',
+            file: relFile,
+            line: callExpr.getStartLineNumber(),
+            message:
+              'AI SDK generation call lacks an explicit abortSignal timeout, risking hung execution and prolonged serverless billing.',
+            fix: 'Pass abortSignal: AbortSignal.timeout(30000) in the AI SDK call options.',
           });
           continue;
         }
