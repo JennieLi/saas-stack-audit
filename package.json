@@ -1,1 +1,59 @@
-{"bin":{"stackaudit":"dist/cli.js"},"dependencies":{"chalk":"^5.3.0","commander":"^12.1.0","ts-morph":"^24.0.0"},"description":"Static analysis CLI to detect cost amplification and abuse risks in Next.js + Supabase codebases.","devDependencies":{"@types/node":"^22.0.0","typescript":"^5.6.0","vitest":"^2.1.0"},"engines":{"node":">=18.0.0"},"files":["dist"],"main":"dist/index.js","name":"stack-audit","scripts":{"build":"tsc","test":"vitest run"},"type":"module","version":"0.1.0"}
+{
+  "bin": {
+    "stackaudit": "dist/cli.js",
+    "stackaudit-mcp": "dist/mcp.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "commander": "^12.1.0",
+    "ts-morph": "^24.0.0",
+    "zod": "^4.6.7"
+  },
+  "description": "Static analysis CLI to detect cost amplification and abuse risks in Next.js + Supabase codebases.",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs/reporting.md",
+    "docs/mcp-and-action.md"
+  ],
+  "main": "dist/index.js",
+  "name": "stack-audit",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Jennie Li",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JennieLi/stack-audit.git"
+  },
+  "homepage": "https://github.com/JennieLi/stack-audit#readme",
+  "bugs": {
+    "url": "https://github.com/JennieLi/stack-audit/issues"
+  },
+  "keywords": [
+    "nextjs",
+    "supabase",
+    "llm",
+    "static-analysis",
+    "cost",
+    "rate-limit",
+    "openai",
+    "anthropic",
+    "mcp",
+    "cli"
+  ]
+}

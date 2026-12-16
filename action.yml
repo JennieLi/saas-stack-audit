@@ -1,0 +1,24 @@
+name: StackAudit
+description: Scan Next.js + Supabase codebases for LLM cost amplification and abuse risks.
+author: Jennie Li
+branding:
+  icon: shield
+  color: purple
+inputs:
+  path:
+    description: Path to project directory or file to scan
+    required: false
+    default: '.'
+  format:
+    description: Report format (text, json, or md)
+    required: false
+    default: 'md'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Run StackAudit
+      shell: bash
+      run: npx -y stack-audit scan --path "${{ inputs.path }}" --format "${{ inputs.format }}"
