@@ -67,3 +67,19 @@ Static analysis catches code-level anti-patterns, but cannot verify multi-tenant
 ## License
 
 MIT
+
+## Reports
+
+StackAudit supports three report formats via `--format <text|json|md>` (default: `text`):
+
+- **`text` (default):** Grouped terminal summary showing severity totals, rule counts, shared remediation advice, and affected `file:line` locations.
+- **`json`:** Structured JSON output containing `scannedFiles`, `summary`, sorted `findings`, and `errors` for CI/CD integration.
+- **`md`:** Markdown report with a severity summary table and per-rule sections for PR comments or GitHub Actions job summaries.
+
+```bash
+stackaudit scan                        # Default plain text report
+stackaudit scan -p ./src --format json # JSON output for CI pipelines
+stackaudit scan -p ./src --format md   # Markdown output for PRs/summaries
+```
+
+Exit codes: 0 when clean or only Medium/Low findings exist, 1 when any Critical or High finding is detected, and 2 for an invalid --format value. See docs/reporting.md for full details and schema documentation.
