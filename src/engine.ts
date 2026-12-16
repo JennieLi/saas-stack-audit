@@ -4,6 +4,7 @@ import { Project } from 'ts-morph';
 import { sa001MissingMaxTokens } from './rules/sa001-missing-max-tokens.js';
 import { sa002MissingTimeout } from './rules/sa002-missing-timeout.js';
 import { sa003UncachedSystemPrompt } from './rules/sa003-uncached-system-prompt.js';
+import { sa004UseEffectRefetchLoop } from './rules/sa004-useeffect-refetch-loop.js';
 import type { Finding, Rule, RuleError, ScanContext, ScanResult } from './types.js';
 
 const TARGET_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
@@ -21,6 +22,7 @@ export const DEFAULT_RULES: Rule[] = [
   sa001MissingMaxTokens,
   sa002MissingTimeout,
   sa003UncachedSystemPrompt,
+  sa004UseEffectRefetchLoop,
 ];
 
 export function collectTargetFiles(targetPath: string): string[] {
