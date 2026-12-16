@@ -7,6 +7,7 @@ import { sa003UncachedSystemPrompt } from './rules/sa003-uncached-system-prompt.
 import { sa004UseEffectRefetchLoop } from './rules/sa004-useeffect-refetch-loop.js';
 import { sa005NPlusOneQuery } from './rules/sa005-n-plus-one-query.js';
 import { sa006UnauthenticatedLlmEndpoint } from './rules/sa006-unauthenticated-llm-endpoint.js';
+import { sa007MissingRateLimit } from './rules/sa007-missing-rate-limit.js';
 import type { Finding, Rule, RuleError, ScanContext, ScanResult } from './types.js';
 
 const TARGET_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
@@ -27,6 +28,7 @@ export const DEFAULT_RULES: Rule[] = [
   sa004UseEffectRefetchLoop,
   sa005NPlusOneQuery,
   sa006UnauthenticatedLlmEndpoint,
+  sa007MissingRateLimit,
 ];
 
 export function collectTargetFiles(targetPath: string): string[] {
