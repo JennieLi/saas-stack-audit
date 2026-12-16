@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { scanPath } from '../src/engine.js';
+import { sa001MissingMaxTokens } from '../src/rules/sa001-missing-max-tokens.js';
 
 describe('SA001: Missing max_tokens in LLM calls', () => {
   let tempDir: string;
@@ -39,7 +40,7 @@ describe('SA001: Missing max_tokens in LLM calls', () => {
       }
       `
     );
-    const result = scanPath(tempDir);
+    const result = scanPath(tempDir, [sa001MissingMaxTokens]);
     expect(result.errors).toHaveLength(0);
     expect(result.scannedFiles).toBe(1);
     expect(result.findings).toHaveLength(2);
@@ -81,7 +82,7 @@ describe('SA001: Missing max_tokens in LLM calls', () => {
       }
       `
     );
-    const result = scanPath(tempDir);
+    const result = scanPath(tempDir, [sa001MissingMaxTokens]);
     expect(result.errors).toHaveLength(0);
     expect(result.findings).toHaveLength(0);
   });
@@ -98,7 +99,7 @@ describe('SA001: Missing max_tokens in LLM calls', () => {
       }
       `
     );
-    const result = scanPath(tempDir);
+    const result = scanPath(tempDir, [sa001MissingMaxTokens]);
     expect(result.errors).toHaveLength(0);
     expect(result.scannedFiles).toBe(1);
     expect(result.findings).toHaveLength(0);
