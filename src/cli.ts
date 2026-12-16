@@ -1,64 +1,69 @@
 #!/usr/bin/env node
-import chalk from 'chalk';
 import { Command } from 'commander';
 import { scanPath } from './engine.js';
-import type { Severity } from './types.js';
+import {
+  formatJsonReport,
+  formatMarkdownReport,
+  formatTextReport,
+} from './report.js';
 
-function formatSeverity(severity: Severity): string {
-  switch (severity) {
-    case 'Critical':
-      return chalk.bgRed.white.bold(` ${severity} `);
-    case 'High':
-      return chalk.red.bold(severity);
-    case 'Medium':
-      return chalk.yellow.bold(severity);
-    case 'Low':
-      return chalk.blue(severity);
-  }
+type ReportFormat = 'text' | 'json' | 'md';
+
+const VALID_FORMATS = new Set<string>(['text', 'json', 'md']);
+
+function isReportFormat(value: string): value is ReportFormat {
+  return VALID_FORMATS.has(value);
 }
 
 const program = new Command();
 
 program
   .name('stackaudit')
-  .description('Static analysis CLI for detecting cost amplification and abuse risks in Next.js + Supabase apps.')
+  .description(
+    'Static analysis CLI for detecting cost amplification and abuse risks in Next.js + Supabase apps.',
+  )
   .version('0.1.0');
 
 program
   .command('scan')
   .description('Scan a directory or file for cost amplification and abuse risks')
   .option('-p, --path <targetPath>', 'Path to project directory or file', '.')
-  .action((options: { path: string }) => {
+  .option('--format <format>', 'Output format (text|json|md)', 'text')
+  .action((options: { path: string; format: string }) => {
+    if (!isReportFormat(options.format)) {
+      console.error(
+        `Invalid format "${options.format}". Expected one of: text, json, md.`,
+      );
+      process.exit(2);
+    }
+
     try {
       const result = scanPath(options.path);
-      console.log(chalk.bold(`\nStackAudit scanned ${result.scannedFiles} file(s).\n`));
-      if (result.errors.length > 0) {
-        for (const err of result.errors) {
-          console.error(chalk.yellow(`[Rule Error] ${err.ruleId}: ${err.error}`));
-        }
-        console.log('');
+
+      let output: string;
+      switch (options.format) {
+        case 'json':
+          output = formatJsonReport(result);
+          break;
+        case 'md':
+          output = formatMarkdownReport(result);
+          break;
+        case 'text':
+        default:
+          output = formatTextReport(result);
+          break;
       }
-      if (result.findings.length === 0) {
-        console.log(chalk.green('No cost amplification or abuse risks detected.'));
-        process.exit(0);
-      }
-      for (const finding of result.findings) {
-        console.log(
-          `${formatSeverity(finding.severity)} ${chalk.bold(finding.ruleId)} ` +
-          `${chalk.cyan(`${finding.file}:${finding.line}`)} - ${finding.message}`
-        );
-        console.log(`  ${chalk.gray('Fix:')} ${finding.fix}\n`);
-      }
+
+      console.log(output);
+
       const hasBlockingSeverity = result.findings.some(
-        (f) => f.severity === 'Critical' || f.severity === 'High'
-      );
-      console.log(
-        chalk.bold(`Found ${result.findings.length} issue(s).`) +
-        (hasBlockingSeverity ? chalk.red(' Exiting with code 1 due to Critical/High findings.') : '')
+        (f) => f.severity === 'Critical' || f.severity === 'High',
       );
       process.exit(hasBlockingSeverity ? 1 : 0);
     } catch (err) {
-      console.error(chalk.red(`Scan failed: ${err instanceof Error ? err.message : String(err)}`));
+      console.error(
+        `Scan failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       process.exit(1);
     }
   });
