@@ -10,6 +10,7 @@ import { sa006UnauthenticatedLlmEndpoint } from './rules/sa006-unauthenticated-l
 import { sa007MissingRateLimit } from './rules/sa007-missing-rate-limit.js';
 import { sa008UnauthenticatedMessaging } from './rules/sa008-unauthenticated-messaging.js';
 import { sa009StripeWebhookSignature } from './rules/sa009-stripe-webhook-signature.js';
+import { sa010PaymentIdempotency } from './rules/sa010-payment-idempotency.js';
 import type { Finding, Rule, RuleError, ScanContext, ScanResult } from './types.js';
 
 const TARGET_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
@@ -33,6 +34,7 @@ export const DEFAULT_RULES: Rule[] = [
   sa007MissingRateLimit,
   sa008UnauthenticatedMessaging,
   sa009StripeWebhookSignature,
+  sa010PaymentIdempotency,
 ];
 
 export function collectTargetFiles(targetPath: string): string[] {
