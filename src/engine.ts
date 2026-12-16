@@ -1,0 +1,93 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { Project } from 'ts-morph';
+import { sa001MissingMaxTokens } from './rules/sa001-missing-max-tokens.js';
+import type { Finding, Rule, RuleError, ScanContext, ScanResult } from './types.js';
+
+const TARGET_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
+const IGNORED_DIRS = new Set([
+  'node_modules',
+  '.next',
+  '.git',
+  'dist',
+  'build',
+  'coverage',
+  '.turbo',
+]);
+
+export const DEFAULT_RULES: Rule[] = [
+  sa001MissingMaxTokens,
+];
+
+export function collectTargetFiles(targetPath: string): string[] {
+  const resolved = path.resolve(targetPath);
+  if (!fs.existsSync(resolved)) {
+    throw new Error(`Target path does not exist: ${resolved}`);
+  }
+  const stat = fs.statSync(resolved);
+  if (stat.isFile()) {
+    return TARGET_EXTENSIONS.has(path.extname(resolved)) ? [resolved] : [];
+  }
+  const collected: string[] = [];
+  function walk(dir: string): void {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (!IGNORED_DIRS.has(entry.name)) {
+          walk(path.join(dir, entry.name));
+        }
+      } else if (entry.isFile() && TARGET_EXTENSIONS.has(path.extname(entry.name))) {
+        collected.push(path.join(dir, entry.name));
+      }
+    }
+  }
+  walk(resolved);
+  return collected;
+}
+
+export function scanFiles(
+  filePaths: string[],
+  rootDir: string = process.cwd(),
+  rules: Rule[] = DEFAULT_RULES,
+): ScanResult {
+  const project = new Project({
+    skipAddingFilesFromTsConfig: true,
+    compilerOptions: {
+      allowJs: true,
+      checkJs: false,
+    },
+  });
+  const sourceFiles = filePaths.map((fp) => project.addSourceFileAtPath(path.resolve(fp)));
+  const context: ScanContext = {
+    project,
+    sourceFiles,
+    rootDir: path.resolve(rootDir),
+  };
+  const findings: Finding[] = [];
+  const errors: RuleError[] = [];
+  for (const rule of rules) {
+    try {
+      const ruleFindings = rule.check(context);
+      findings.push(...ruleFindings);
+    } catch (err) {
+      errors.push({
+        ruleId: rule.id,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+  return {
+    scannedFiles: sourceFiles.length,
+    findings,
+    errors,
+  };
+}
+
+export function scanPath(targetPath: string, rules: Rule[] = DEFAULT_RULES): ScanResult {
+  const resolvedRoot = path.resolve(targetPath);
+  const rootDir = fs.existsSync(resolvedRoot) && fs.statSync(resolvedRoot).isFile()
+    ? path.dirname(resolvedRoot)
+    : resolvedRoot;
+  const files = collectTargetFiles(resolvedRoot);
+  return scanFiles(files, rootDir, rules);
+}
