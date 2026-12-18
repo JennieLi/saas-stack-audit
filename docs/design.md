@@ -17,7 +17,6 @@
 stackaudit/
 ├── docs/
 │   ├── design.md               # System architecture and rule specifications
-│   └── roadmap.md              # 12-week execution and consulting conversion plan
 ├── rules/
 │   ├── providers/              # Reference free-tier thresholds (YAML)
 │   │   ├── vercel.yaml
@@ -33,7 +32,7 @@ stackaudit/
 │   │   └── ast-scanner.ts      # ast-grep / Tree-sitter traversal engine
 │   ├── analyzer/
 │   │   ├── rule-engine.ts      # Matches AST/config nodes against rule specs
-│   │   └── triage-scorer.ts    # Evaluates architectural complexity for consulting hook
+│   │   └── triage-scorer.ts    # Evaluates architectural complexity for manual-review triage
 │   └── reporter/
 │       ├── terminal.ts         # Colored CLI summary formatter
 │       ├── markdown.ts         # Structured audit report + AI fix prompts
