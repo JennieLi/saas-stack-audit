@@ -113,6 +113,7 @@ See [docs/suppression.md](docs/suppression.md) for full syntax, scoping rules, a
 
 - **Static analysis only:** StackAudit parses TypeScript/JavaScript ASTs and SQL migrations without executing code. It cannot catch runtime-only behavior, dynamic imports, or issues hidden behind complex runtime abstractions.
 - **Heuristic detection:** Rules intentionally skip dynamic or unverifiable shapes to keep noise low, and some findings may still be false positives in context. Use suppression directives where a finding is an intentional, reviewed trade-off.
+- **Test files excluded:** Test and fixture files (`*.test.*`, `*.spec.*`, `__tests__/`, `fixtures/`) are excluded from scanning.
 - **No money impact estimate:** Because StackAudit has no access to runtime traffic, token usage, or provider billing data, it cannot estimate the dollar cost of any finding. It flags cost-amplification and abuse vectors; pricing them requires your own usage data.
 
 ## License
