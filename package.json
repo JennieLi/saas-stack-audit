@@ -35,7 +35,7 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "type": "module",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "MIT",
   "author": "Jennie Li",
   "repository": {
@@ -62,5 +62,5 @@
     "audit",
     "rls"
   ],
-  "mcpName": "io.github.jennieli/saas-stack-audit"
+  "mcpName": "io.github.JennieLi/saas-stack-audit"
 }
