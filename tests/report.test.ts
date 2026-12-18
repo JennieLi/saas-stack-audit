@@ -21,6 +21,7 @@ describe('report v2', () => {
   it('summarize computes total, bySeverity, and byRule counts accurately', () => {
     const result: ScanResult = {
       scannedFiles: 12,
+      suppressedCount: 0,
       findings: [
         makeFinding({ ruleId: 'SA001', severity: 'High', file: 'a.ts', line: 10 }),
         makeFinding({ ruleId: 'SA001', severity: 'High', file: 'b.ts', line: 20 }),
@@ -59,13 +60,15 @@ describe('report v2', () => {
   });
 
   it('formatTextReport formats clean scan results', () => {
-    const text = formatTextReport({ scannedFiles: 7, findings: [], errors: [] });
+    const text = formatTextReport({ scannedFiles: 7,
+      suppressedCount: 0, findings: [], errors: [] });
     expect(text).toBe('StackAudit scanned 7 file(s).\nNo cost amplification or abuse risks detected.');
   });
 
   it('formatTextReport groups repeated rules, prints message/fix once, and shows summaries and errors', () => {
     const result: ScanResult = {
       scannedFiles: 15,
+      suppressedCount: 0,
       findings: [
         makeFinding({ ruleId: 'SA002', severity: 'Medium', file: 'lib/fetch.ts', line: 14, message: 'Missing timeout on external call.', fix: 'Add AbortSignal.timeout(10000).' }),
         makeFinding({ ruleId: 'SA007', severity: 'High', file: 'app/api/b/route.ts', line: 22, message: 'Public route lacks rate limiting.', fix: 'Add @upstash/ratelimit before expensive work.' }),
@@ -86,6 +89,7 @@ describe('report v2', () => {
   it('formatJsonReport outputs valid JSON with summary and sorted findings', () => {
     const result: ScanResult = {
       scannedFiles: 4,
+      suppressedCount: 0,
       findings: [
         makeFinding({ ruleId: 'SA002', severity: 'Medium', file: 'b.ts', line: 10 }),
         makeFinding({ ruleId: 'SA001', severity: 'High', file: 'a.ts', line: 3 }),
@@ -103,6 +107,7 @@ describe('report v2', () => {
   it('formatMarkdownReport includes heading, severity table, and grouped sections', () => {
     const result: ScanResult = {
       scannedFiles: 9,
+      suppressedCount: 0,
       findings: [
         makeFinding({ ruleId: 'SA001', severity: 'High', file: 'app/api/chat/route.ts', line: 12, message: 'Missing max_tokens.', fix: 'Set max_tokens: 1024.' }),
         makeFinding({ ruleId: 'SA001', severity: 'High', file: 'app/api/summarize/route.ts', line: 19, message: 'Missing max_tokens.', fix: 'Set max_tokens: 1024.' }),
