@@ -54,7 +54,7 @@ Or add the same configuration directly to `.mcp.json` in your repository root:
 Run stackaudit's scan_path tool on "." with format "json", prioritize any Critical or High findings, explain the cost-amplification risk for each one, and propose concrete code fixes.
 ```
 
-## GitHub Action (`JennieLi/stack-audit@v1`)
+## GitHub Action (`JennieLi/saas-stack-audit@v1`)
 
 Add StackAudit to your CI pipeline to block pull requests that introduce Critical or High cost-amplification risks.
 
@@ -78,7 +78,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run StackAudit
-        uses: JennieLi/stack-audit@v1
+        uses: JennieLi/saas-stack-audit@v1
         with:
           path: '.'
           format: 'md'
