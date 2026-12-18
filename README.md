@@ -1,89 +1,120 @@
 # StackAudit
 
-Deterministic static analysis for AI-assisted full-stack codebases. Catch hidden cost amplification traps, free-tier quota leaks, and scaling bottlenecks before deploying to production—without exposing cloud Billing API keys.
+Deterministic static-analysis CLI for Next.js + Supabase codebases that catches cost-amplification, abuse, and scaling risks generic linters and SAST tools miss.
 
-## Why StackAudit?
+## Why StackAudit
 
-AI coding assistants (Cursor, Claude Code, Lovable, Bolt) optimize for working features on the happy path, often overlooking infrastructure guardrails. In multi-service stacks, minor code patterns can exhaust free tiers or trigger unexpected usage bills:
+Generic linters and SAST tools catch syntax issues and classic vulnerabilities, not the failure modes that drain an AI-built SaaS as usage grows. That gap is where the money leaks:
 
-- Unauthenticated API routes calling paid LLM endpoints without rate limiting
-- Missing `max_tokens`, request timeouts, or prompt caching on large system prompts
-- Unbounded Supabase `.select()` queries missing pagination limits or Row Level Security (RLS)
-- N+1 database queries inside loops and `useEffect` polling loops
+- An LLM endpoint with no output token cap or rate limit gets looped by a bot and burns your API credits overnight.
+- A React `useEffect` with missing or unstable dependencies silently refetches Supabase on every render.
+- A Stripe webhook accepts `req.json()` without signature verification, letting anyone spoof payment events.
+- A migration creates a public table in `supabase/migrations/` without enabling Row Level Security.
 
-StackAudit scans your repository locally in under 3 seconds using deterministic AST and configuration rules, outputting plain-English risk explanations alongside copy-pasteable fix prompts for your AI coding tool.
+StackAudit runs **fully locally** on TypeScript/Node.js (`>=18`). It never executes your code, makes no API calls, collects no telemetry, and never sends source files off your machine.
 
-## V1 Supported Stack
+## Quick start
 
-- **Framework**: Next.js (App Router), React, TypeScript
-- **Database & Auth**: Supabase (PostgreSQL, Migrations, Edge Functions)
-- **Hosting, Models & Billing**: Vercel, Cloudflare, OpenAI, Anthropic, Stripe, Resend
-
-## Quick Start
-
-### Option A: CLI (Zero Config)
-
-Run directly inside your project root:
+Run directly with `npx`:
 
 ```bash
+npx stack-audit scan --path .
+```
+
+Or install it as a dev dependency (npm package `stack-audit`, CLI binary `stackaudit`):
+
+```bash
+npm install -D stack-audit
 npx stackaudit scan
 ```
 
-Export findings as a Markdown report:
+### CLI options
 
-```bash
-npx stackaudit scan --format markdown > audit-report.md
+- `-p, --path <targetPath>` — Directory or file to scan (default: `.`)
+- `--format <text|json|md>` — Output format (default: `text`)
+
+### Exit codes
+
+- `0` — Clean scan, or only `Medium` / `Low` findings
+- `1` — One or more `Critical` or `High` findings detected (or a scan failure)
+- `2` — Invalid `--format` value
+
+## What it catches
+
+StackAudit ships with 15 deterministic AST and SQL-migration rules:
+
+| ID | Severity | What it catches |
+|---|---|---|
+| SA001 | High | LLM call missing output token cap (OpenAI / Anthropic / Vercel AI SDK) |
+| SA002 | Medium | LLM/HTTP call missing timeout or abort signal |
+| SA003 | Medium | Large static system prompt without prompt caching |
+| SA004 | High | React useEffect refetch loop (missing or unstable dependencies) |
+| SA005 | High | N+1 query: network or DB call inside a loop or .map() |
+| SA006 | High | Unauthenticated API route invoking paid LLM APIs |
+| SA007 | High | Mutating API route without rate limiting |
+| SA008 | High | Unauthenticated email/SMS dispatch route |
+| SA009 | High | Stripe webhook without signature verification |
+| SA010 | Medium | Stripe payment webhook without idempotency/dedup |
+| SA011 | Medium | Unbounded Supabase select (no limit / range / single) |
+| SA012 | High | Table created in supabase/migrations without Row Level Security enabled |
+| SA013 | High | Service-role or secret key exposed to client components or NEXT_PUBLIC_ vars |
+| SA014 | Low | Long-running route (LLM or file processing) without maxDuration |
+| SA015 | Medium | Stripe billing + multi-tenant columns without centralized tenant policy (manual-review triage) |
+
+## Sample output
+
+```plaintext
+StackAudit scanned 155 file(s).
+Found 25 issue(s): 15 High, 10 Medium
+By rule: SA002 x10, SA001 x9, SA007 x5, SA005 x1
+
+[High] SA001 — 9 location(s)
+LLM `.create()` call is missing an explicit output token cap (`max_tokens`, `max_completion_tokens`, or `maxOutputTokens`).
+Fix: Add an explicit token ceiling to the request payload, e.g. `max_tokens: 1024`.
+  - app/(chat)/api/chat/route.ts:269
+  - artifacts/code/server.ts:18
+  - lib/ai/generate-title.ts:16
+  - ...
 ```
 
-### Option B: Local MCP Server (Cursor / Claude Code)
+Reports group findings by rule with shared fix guidance and every affected `file:line` location, available in `text`, `json`, and `md` formats. See [docs/reporting.md](docs/reporting.md) for the full report schema and formatting details.
 
-Add StackAudit to your MCP configuration so your AI assistant can scan the repository directly:
+## Real-world validation
 
-```json
-{
-  "mcpServers": {
-    "stackaudit": {
-      "command": "npx",
-      "args": ["-y", "stackaudit-mcp"]
-    }
-  }
-}
-```
+In December 2026, StackAudit was run read-only against three public open-source repositories:
 
-Then ask your assistant: *"Run `scan_project_risks` on this repository and help me fix high-severity findings."*
+| Repository | Files scanned | Findings | Breakdown |
+|---|---|---|---|
+| `vercel/nextjs-subscription-payments` | 57 | 1 | 1 Medium |
+| `vercel/ai-chatbot` | 155 | 25 | 15 High, 10 Medium (`SA001` x9, `SA002` x10, `SA007` x5, `SA005` x1) |
+| `mckaywrigley/chatbot-ui` | 261 | 57 | 26 High, 18 Medium, 13 Low |
 
-## What It Checks
+These are static findings to review, not confirmed vulnerabilities. Results were spot-checked against the source code to verify rule accuracy.
 
-| Category | Focus Area | Example Checks |
-| :--- | :--- | :--- |
-| **A. Cost Amplification** | Token burn & unbounded loops | Missing `max_tokens`, missing request `timeout`, uncached long system prompts, N+1 DB queries in loops, `useEffect` fetch loops |
-| **B. Abuse Surface** | Public exposure & webhook safety | Unauthenticated routes calling LLM/email APIs, missing rate limits, Stripe webhooks missing signature or idempotency checks |
-| **C. Scaling Bottlenecks** | Quota limits & data isolation | Unpaginated `.select()` queries, tables missing `ENABLE ROW LEVEL SECURITY`, client-side `SERVICE_ROLE` leaks, unbounded `maxDuration` |
+## CI, MCP server, and GitHub Action
 
-## Pre-Launch Architecture & Cost Review
+- **CI gate:** `stackaudit scan` exits `1` when any `Critical` or `High` finding is present, `0` otherwise, and `2` on an invalid `--format`. Pair with `--format json` or `--format md` for pipeline artifacts or PR summaries.
+- **MCP server (`stackaudit-mcp`):** Local stdio server for Cursor and Claude Code so your coding agent can run scans and address findings directly in context.
+- **GitHub Action:** Ready-to-use workflow integration for automated pull request checks.
 
-Static analysis catches code-level anti-patterns, but cannot verify multi-tenant data isolation, payment state machines, or production environment boundaries. If you are preparing to launch a commercial application with real user data and Stripe billing, you can request a fixed-scope [Pre-Launch Architecture & Cost Audit](#).
+See [docs/mcp-and-action.md](docs/mcp-and-action.md) for setup instructions and examples.
+
+## Suppressing false positives
+
+StackAudit supports three suppression mechanisms:
+
+- **Inline directive:** `// stackaudit-disable-next-line SA011 -- reason` (also works with `/* */` and SQL `--` comments)
+- **File-wide header:** `// stackaudit-disable` at the top of a file (within the first 10 lines)
+- **Config file (`.stackaudit.json`):** `ignoreRules` and `ignorePaths` glob patterns at the repository root
+
+See [docs/suppression.md](docs/suppression.md) for full syntax, scoping rules, and examples.
+
+## Limitations
+
+- **Static analysis only:** StackAudit parses TypeScript/JavaScript ASTs and SQL migrations without executing code. It cannot catch runtime-only behavior, dynamic imports, or issues hidden behind complex runtime abstractions.
+- **Heuristic detection:** Rules intentionally skip dynamic or unverifiable shapes to keep noise low, and some findings may still be false positives in context. Use suppression directives where a finding is an intentional, reviewed trade-off.
+- **No money impact estimate:** Because StackAudit has no access to runtime traffic, token usage, or provider billing data, it cannot estimate the dollar cost of any finding. It flags cost-amplification and abuse vectors; pricing them requires your own usage data.
 
 ## License
 
-MIT
-
-## Reports
-
-StackAudit supports three report formats via `--format <text|json|md>` (default: `text`):
-
-- **`text` (default):** Grouped terminal summary showing severity totals, rule counts, shared remediation advice, and affected `file:line` locations.
-- **`json`:** Structured JSON output containing `scannedFiles`, `summary`, sorted `findings`, and `errors` for CI/CD integration.
-- **`md`:** Markdown report with a severity summary table and per-rule sections for PR comments or GitHub Actions job summaries.
-
-```bash
-stackaudit scan                        # Default plain text report
-stackaudit scan -p ./src --format json # JSON output for CI pipelines
-stackaudit scan -p ./src --format md   # Markdown output for PRs/summaries
-```
-
-Exit codes: 0 when clean or only Medium/Low findings exist, 1 when any Critical or High finding is detected, and 2 for an invalid --format value. See docs/reporting.md for full details and schema documentation.
-
-## Suppressing False Positives
-
-StackAudit supports inline directives (`// stackaudit-disable-next-line SA011 -- reason`, `stackaudit-disable-line`, and SQL `--` comments), file-wide `stackaudit-disable` headers within the first 10 lines, and a root `.stackaudit.json` file with `ignoreRules` and `ignorePaths` globs. See [docs/suppression.md](docs/suppression.md) for examples and details.
+[MIT](LICENSE)
