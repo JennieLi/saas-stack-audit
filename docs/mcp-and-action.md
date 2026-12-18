@@ -2,7 +2,7 @@
 
 StackAudit ships a dedicated Model Context Protocol (MCP) server so AI coding agents can scan your codebase directly during development, as well as a GitHub Action for continuous integration.
 
-> **Note:** StackAudit uses a separate `stackaudit-mcp` executable for the MCP server. There is **not** a `stackaudit mcp` CLI subcommand. The npm package exposes two bin entries: `stackaudit` (CLI) and `stackaudit-mcp` (MCP stdio server).
+> **Note:** StackAudit uses a separate `stackaudit-mcp` executable for the MCP server. There is **not** a `stackaudit mcp` CLI subcommand. The npm package exposes three bin entries: `stackaudit` and `saas-stack-audit` (CLI) and `stackaudit-mcp` (MCP stdio server).
 
 ## MCP Server
 
