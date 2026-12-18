@@ -11,7 +11,7 @@ import {
 
 const server = new McpServer({
   name: 'stackaudit',
-  version: '0.1.3',
+  version: '0.1.4',
 });
 
 server.tool(
