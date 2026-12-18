@@ -83,3 +83,7 @@ stackaudit scan -p ./src --format md   # Markdown output for PRs/summaries
 ```
 
 Exit codes: 0 when clean or only Medium/Low findings exist, 1 when any Critical or High finding is detected, and 2 for an invalid --format value. See docs/reporting.md for full details and schema documentation.
+
+## Suppressing False Positives
+
+StackAudit supports inline directives (`// stackaudit-disable-next-line SA011 -- reason`, `stackaudit-disable-line`, and SQL `--` comments), file-wide `stackaudit-disable` headers within the first 10 lines, and a root `.stackaudit.json` file with `ignoreRules` and `ignorePaths` globs. See [docs/suppression.md](docs/suppression.md) for examples and details.
