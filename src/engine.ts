@@ -16,6 +16,13 @@ import { sa012MissingRls } from './rules/sa012-missing-rls.js';
 import { sa013ClientServiceRole } from './rules/sa013-client-service-role.js';
 import { sa014MissingMaxDuration } from './rules/sa014-missing-max-duration.js';
 import { sa015TenantBillingBoundary } from './rules/sa015-tenant-billing-boundary.js';
+import {
+  isSuppressed,
+  loadConfigWithError,
+  matchesIgnorePath,
+  parseSuppressionComments,
+  type ParsedSuppressions,
+} from './suppression.js';
 import type { Finding, Rule, RuleError, ScanContext, ScanResult } from './types.js';
 
 const TARGET_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
@@ -91,12 +98,17 @@ export function scanFiles(
     sourceFiles,
     rootDir: path.resolve(rootDir),
   };
-  const findings: Finding[] = [];
+  const rawFindings: Finding[] = [];
   const errors: RuleError[] = [];
+  const { config, error: configError } = loadConfigWithError(context.rootDir);
+  if (configError) {
+    errors.push(configError);
+  }
+  const ignoreRulesSet = new Set(config.ignoreRules);
   for (const rule of rules) {
     try {
       const ruleFindings = rule.check(context);
-      findings.push(...ruleFindings);
+      rawFindings.push(...ruleFindings);
     } catch (err) {
       errors.push({
         ruleId: rule.id,
@@ -104,10 +116,53 @@ export function scanFiles(
       });
     }
   }
+  const parsedCache = new Map<string, ParsedSuppressions | null>();
+  const getParsedForFile = (filePath: string): ParsedSuppressions | null => {
+    const resolvedPath = path.isAbsolute(filePath)
+      ? filePath
+      : path.resolve(context.rootDir, filePath);
+    if (parsedCache.has(resolvedPath)) {
+      return parsedCache.get(resolvedPath) ?? null;
+    }
+    try {
+      const text = fs.readFileSync(resolvedPath, 'utf8');
+      const parsed = parseSuppressionComments(text);
+      parsedCache.set(resolvedPath, parsed);
+      return parsed;
+    } catch {
+      parsedCache.set(resolvedPath, null);
+      return null;
+    }
+  };
+
+  const findings: Finding[] = [];
+  let suppressedCount = 0;
+  for (const finding of rawFindings) {
+    if (ignoreRulesSet.has(finding.ruleId)) {
+      suppressedCount++;
+      continue;
+    }
+    const absPath = path.isAbsolute(finding.file)
+      ? finding.file
+      : path.resolve(context.rootDir, finding.file);
+    const relPosix = path.relative(context.rootDir, absPath).split(path.sep).join('/');
+    if (matchesIgnorePath(relPosix, config.ignorePaths)) {
+      suppressedCount++;
+      continue;
+    }
+    const parsed = getParsedForFile(finding.file);
+    if (parsed && isSuppressed(finding, parsed)) {
+      suppressedCount++;
+      continue;
+    }
+    findings.push(finding);
+  }
+
   return {
     scannedFiles: sourceFiles.length,
     findings,
     errors,
+    suppressedCount,
   };
 }
 

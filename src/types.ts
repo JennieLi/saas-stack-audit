@@ -35,4 +35,5 @@ export interface ScanResult {
   scannedFiles: number;
   findings: Finding[];
   errors: RuleError[];
+  suppressedCount: number;
 }

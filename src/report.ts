@@ -100,6 +100,9 @@ function groupFindingsByRule(findings: Finding[]): RuleGroup[] {
 
 export function formatTextReport(result: ScanResult): string {
   const lines: string[] = [`StackAudit scanned ${result.scannedFiles} file(s).`];
+  if (result.suppressedCount > 0) {
+    lines.push(`Suppressed findings: ${result.suppressedCount}`);
+  }
   const summary = summarize(result);
 
   if (summary.total === 0) {
@@ -149,6 +152,7 @@ export function formatTextReport(result: ScanResult): string {
 export function formatJsonReport(result: ScanResult): string {
   const payload = {
     scannedFiles: result.scannedFiles,
+    suppressedCount: result.suppressedCount,
     summary: summarize(result),
     findings: sortFindings(result.findings),
     errors: result.errors,
@@ -161,6 +165,7 @@ export function formatMarkdownReport(result: ScanResult): string {
     '# StackAudit Report',
     '',
     `Scanned ${result.scannedFiles} file(s).`,
+    ...(result.suppressedCount > 0 ? [`Suppressed findings: ${result.suppressedCount}`] : []),
     '',
   ];
 
