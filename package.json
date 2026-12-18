@@ -23,7 +23,8 @@
     "README.md",
     "LICENSE",
     "docs/reporting.md",
-    "docs/mcp-and-action.md"
+    "docs/mcp-and-action.md",
+    "docs/suppression.md"
   ],
   "main": "dist/index.js",
   "name": "stack-audit",
