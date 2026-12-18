@@ -21,7 +21,7 @@ Add StackAudit to your Cursor MCP configuration (`.cursor/mcp.json` in your proj
   "mcpServers": {
     "stackaudit": {
       "command": "npx",
-      "args": ["-y", "--package=stack-audit", "stackaudit-mcp"]
+      "args": ["-y", "--package=saas-stack-audit", "stackaudit-mcp"]
     }
   }
 }
@@ -32,7 +32,7 @@ Add StackAudit to your Cursor MCP configuration (`.cursor/mcp.json` in your proj
 Add the MCP server via the Claude Code CLI:
 
 ```bash
-claude mcp add stackaudit -- npx -y --package=stack-audit stackaudit-mcp
+claude mcp add stackaudit -- npx -y --package=saas-stack-audit stackaudit-mcp
 ```
 
 Or add the same configuration directly to `.mcp.json` in your repository root:
@@ -42,7 +42,7 @@ Or add the same configuration directly to `.mcp.json` in your repository root:
   "mcpServers": {
     "stackaudit": {
       "command": "npx",
-      "args": ["-y", "--package=stack-audit", "stackaudit-mcp"]
+      "args": ["-y", "--package=saas-stack-audit", "stackaudit-mcp"]
     }
   }
 }
