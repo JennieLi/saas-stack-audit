@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jennieli/saas-stack-audit",
+  "description": "Scan Next.js + Supabase code for LLM cost and abuse risks.",
+  "repository": {
+    "url": "https://github.com/JennieLi/saas-stack-audit",
+    "source": "github"
+  },
+  "version": "0.1.3",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "saas-stack-audit",
+      "version": "0.1.3",
+      "runtimeHint": "npx",
+      "runtimeArguments": [
+        { "type": "positional", "value": "-y" },
+        { "type": "positional", "value": "--package=saas-stack-audit" },
+        { "type": "positional", "value": "stackaudit-mcp" }
+      ],
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
