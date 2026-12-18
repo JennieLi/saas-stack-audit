@@ -27,7 +27,7 @@
     "docs/suppression.md"
   ],
   "main": "dist/index.js",
-  "name": "stack-audit",
+  "name": "saas-stack-audit",
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
@@ -55,6 +55,10 @@
     "openai",
     "anthropic",
     "mcp",
-    "cli"
+    "cli",
+    "saas",
+    "stripe",
+    "audit",
+    "rls"
   ]
 }

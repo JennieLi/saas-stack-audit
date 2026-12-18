@@ -18,13 +18,13 @@ StackAudit runs **fully locally** on TypeScript/Node.js (`>=18`). It never execu
 Run directly with `npx`:
 
 ```bash
-npx stack-audit scan --path .
+npx saas-stack-audit scan --path .
 ```
 
-Or install it as a dev dependency (npm package `stack-audit`, CLI binary `stackaudit`):
+Or install it as a dev dependency (npm package `saas-stack-audit`, CLI binary `stackaudit`):
 
 ```bash
-npm install -D stack-audit
+npm install -D saas-stack-audit
 npx stackaudit scan
 ```
 

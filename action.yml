@@ -21,4 +21,4 @@ runs:
         node-version: 20
     - name: Run StackAudit
       shell: bash
-      run: npx -y stack-audit scan --path "${{ inputs.path }}" --format "${{ inputs.format }}"
+      run: npx -y saas-stack-audit scan --path "${{ inputs.path }}" --format "${{ inputs.format }}"
