@@ -40,11 +40,11 @@
   "author": "Jennie Li",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JennieLi/stack-audit.git"
+    "url": "git+https://github.com/JennieLi/saas-stack-audit.git"
   },
-  "homepage": "https://github.com/JennieLi/stack-audit#readme",
+  "homepage": "https://github.com/JennieLi/saas-stack-audit#readme",
   "bugs": {
-    "url": "https://github.com/JennieLi/stack-audit/issues"
+    "url": "https://github.com/JennieLi/saas-stack-audit/issues"
   },
   "keywords": [
     "nextjs",
