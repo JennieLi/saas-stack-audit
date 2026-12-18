@@ -54,6 +54,24 @@ export const DEFAULT_RULES: Rule[] = [
   sa015TenantBillingBoundary,
 ];
 
+const TEST_DIR_SEGMENTS = new Set(['__tests__', 'fixtures', '__fixtures__']);
+const TEST_FILE_PATTERN = /\.(test|spec)\.([tj]sx?|m?[tj]s|c[tj]s)$/i;
+
+export function isTestFile(filePath: string): boolean {
+  const segments = filePath.split(/[/\\]+/).filter(Boolean);
+  if (segments.length === 0) {
+    return false;
+  }
+  const dirSegments = segments.slice(0, -1);
+  for (const segment of dirSegments) {
+    if (TEST_DIR_SEGMENTS.has(segment.toLowerCase())) {
+      return true;
+    }
+  }
+  const basename = segments[segments.length - 1] ?? '';
+  return TEST_FILE_PATTERN.test(basename);
+}
+
 export function collectTargetFiles(targetPath: string): string[] {
   const resolved = path.resolve(targetPath);
   if (!fs.existsSync(resolved)) {
@@ -61,17 +79,17 @@ export function collectTargetFiles(targetPath: string): string[] {
   }
   const stat = fs.statSync(resolved);
   if (stat.isFile()) {
-    return TARGET_EXTENSIONS.has(path.extname(resolved)) ? [resolved] : [];
+    return TARGET_EXTENSIONS.has(path.extname(resolved)) && !isTestFile(resolved) ? [resolved] : [];
   }
   const collected: string[] = [];
   function walk(dir: string): void {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
       if (entry.isDirectory()) {
-        if (!IGNORED_DIRS.has(entry.name)) {
+        if (!IGNORED_DIRS.has(entry.name) && !TEST_DIR_SEGMENTS.has(entry.name.toLowerCase())) {
           walk(path.join(dir, entry.name));
         }
-      } else if (entry.isFile() && TARGET_EXTENSIONS.has(path.extname(entry.name))) {
+      } else if (entry.isFile() && TARGET_EXTENSIONS.has(path.extname(entry.name)) && !isTestFile(entry.name)) {
         collected.push(path.join(dir, entry.name));
       }
     }
