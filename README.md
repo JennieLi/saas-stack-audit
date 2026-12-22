@@ -94,7 +94,7 @@ These are static findings to review, not confirmed vulnerabilities. Results were
 ## CI, MCP server, and GitHub Action
 
 - **CI gate:** `stackaudit scan` exits `1` when any `Critical` or `High` finding is present, `0` otherwise, and `2` on an invalid `--format`. Pair with `--format json` or `--format md` for pipeline artifacts or PR summaries.
-- **MCP server (`stackaudit-mcp`):** Local stdio server for Cursor and Claude Code so your coding agent can run scans and address findings directly in context.
+- **MCP server (`stackaudit-mcp`):** Local stdio server for Cursor and Claude Code so your coding agent can run scans and address findings directly in context. Listed on Glama: [![JennieLi/saas-stack-audit MCP server](https://glama.ai/mcp/servers/JennieLi/saas-stack-audit/badges/score.svg)](https://glama.ai/mcp/servers/JennieLi/saas-stack-audit) — browse its tools and quality score there, or test it online with the [MCP Inspector](https://glama.ai/mcp/inspector).
 - **GitHub Action:** Ready-to-use workflow integration for automated pull request checks.
 
 See [docs/mcp-and-action.md](docs/mcp-and-action.md) for setup instructions and examples.
