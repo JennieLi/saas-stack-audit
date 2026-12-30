@@ -1,0 +1,50 @@
+name: Scan feedback
+description: Tried StackAudit on your project? Share what it found, missed, or got wrong.
+title: "[feedback] "
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying StackAudit. Reports from real projects are the most useful feedback this project can get — especially false positives and missed risks. Please do not paste secrets, API keys, or private code you are not comfortable sharing publicly.
+  - type: input
+    id: version
+    attributes:
+      label: StackAudit version
+      description: For example 0.1.4. Run `npx saas-stack-audit --version` if you are not sure.
+      placeholder: "0.1.4"
+    validations:
+      required: false
+  - type: textarea
+    id: project
+    attributes:
+      label: Your project (roughly)
+      description: Framework versions and shape are enough, for example "Next.js 15 App Router + Supabase + Stripe, about 120 source files". A public repository link is welcome but not required.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What did the scan report?
+      description: Paste the summary counts (findings per rule and severity), or describe the result in your own words. "Zero findings" is useful feedback too.
+    validations:
+      required: true
+  - type: dropdown
+    id: accuracy
+    attributes:
+      label: How accurate were the findings?
+      options:
+        - Mostly real issues
+        - A mix of real issues and false positives
+        - Mostly false positives
+        - It missed things I expected it to catch
+        - Not sure yet
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: False positives, missed risks, or anything else
+      description: Rule IDs (for example SA007) and a short example help a lot. Small public code snippets are fine; please remove secrets first.
+    validations:
+      required: false

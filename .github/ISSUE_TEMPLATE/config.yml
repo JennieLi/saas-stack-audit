@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas (Discussions)
+    url: https://github.com/JennieLi/saas-stack-audit/discussions
+    about: Ask questions, suggest rules, or share how you use StackAudit.
