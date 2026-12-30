@@ -99,6 +99,10 @@ These are static findings to review, not confirmed vulnerabilities. Results were
 
 See [docs/mcp-and-action.md](docs/mcp-and-action.md) for setup instructions and examples.
 
+## Feedback from real projects
+
+Tried StackAudit on your own project? The most useful thing you can share is what it got right and wrong: open a [scan feedback issue](https://github.com/JennieLi/saas-stack-audit/issues/new/choose) with your finding counts, false positives, or risks it missed. "Zero findings" on a real project is useful signal too. Questions and rule ideas are welcome in [Discussions](https://github.com/JennieLi/saas-stack-audit/discussions).
+
 ## Suppressing false positives
 
 StackAudit supports three suppression mechanisms:
